@@ -56,6 +56,27 @@ The project aims to adhere to the following design principles to ensure code qua
 
 These principles are intended to enhance code readability, maintainability, and extensibility, thereby improving development productivity and project management efficiency.
 
-## Dependency Injection with VContainer
+## Implementation Progress
 
-This project utilizes **VContainer** for Dependency Injection (DI). VContainer helps manage object lifecycles and dependencies between classes, promoting loose coupling and making the code more testable and maintainable. It is integrated into the project's package dependencies.
+As of 2025-08-21, the following core systems have been implemented:
+
+### EventBus System
+- `EventBase.cs`: The abstract base class for all events.
+- `EventBus.cs`: The core static class that manages subscriptions and publishing for generic event types.
+- `EventBusExample.cs`: An example demonstrating how to define an event, publish it from a `ScoreManager`, and subscribe to it in a `ScoreDisplay`.
+- Additional events: `GameStateChangedEvent.cs`, `ScoreChangedEvent.cs`
+
+### Fruit System
+- `FruitType.cs`: Enum representing different types of fruits in the game.
+- `FruitData.cs`: ScriptableObject to hold data for each fruit type.
+- `FruitDatabase.cs`: Singleton service to manage fruit data.
+- `FruitObject.cs`: MonoBehaviour for fruit objects in the game, handling physics, visuals, and interaction with other fruits.
+- `FruitSpawner.cs`: System responsible for spawning fruits at the top of the game field.
+
+### Game Management
+- `GameManager.cs`: Main game manager that controls the overall game flow and state.
+
+### UI System
+- `UIManager.cs`: Manages the game UI, including score display and game state notifications.
+
+The initial project structure and core gameplay systems have been set up according to the Game Design Document. The TODO list has been updated to reflect the current progress.

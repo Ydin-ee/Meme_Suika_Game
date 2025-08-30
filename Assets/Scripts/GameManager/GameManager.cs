@@ -289,8 +289,11 @@ namespace WatermelonGame.Game
             int totalScore = baseScore + comboBonus;
             AddScore(totalScore);
 
-            // Play fruit merge sound effect
-            AudioManager.Instance?.PlayFruitMergeSfx();
+            // Play fruit merge sound effect based on fruit type
+            PlayFruitMergeSfx(e.Fruit1.FruitType);
+
+            // Get the next fruit type
+            FruitType nextFruitType = _fruitDatabase.GetNextFruitType(e.Fruit1.FruitType);
 
             // Get the next fruit type
             FruitType nextFruitType = _fruitDatabase.GetNextFruitType(e.Fruit1.FruitType);
@@ -365,6 +368,26 @@ namespace WatermelonGame.Game
                         AudioManager.Instance?.PlayFruitDropSfx();
                     }
                 }
+            }
+        }
+        
+        /// <summary>
+        /// Play the fruit merge sound effect based on fruit type.
+        /// </summary>
+        /// <param name="fruitType">The type of fruit that was merged.</param>
+        private void PlayFruitMergeSfx(FruitType fruitType)
+        {
+            // Get the fruit data for the merged fruit type
+            FruitData data = _fruitDatabase.GetFruitData(fruitType);
+            if (data != null && data.mergeSfx != null)
+            {
+                // Play the specific merge sound for this fruit type
+                AudioManager.Instance?.PlaySfx(data.mergeSfx);
+            }
+            else
+            {
+                // Fallback to the default merge sound
+                AudioManager.Instance?.PlayFruitMergeSfx();
             }
         }
         

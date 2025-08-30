@@ -19,6 +19,9 @@ namespace WatermelonGame.Fruit
         [Header("Visuals")]
         public Sprite sprite;
 
+        [Header("Audio")]
+        public AudioClip mergeSfx; // Optional: Specific merge sound for this fruit type
+
         [Header("Evolution")]
         public FruitType nextFruitType;
         public bool isLastEvolutionStage => fruitType == FruitType.Watermelon;

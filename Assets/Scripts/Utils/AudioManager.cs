@@ -17,7 +17,11 @@ namespace WatermelonGame.Audio
         [SerializeField] private AudioClip _gameOverSfx;
         [SerializeField] private AudioClip _backgroundMusic;
 
+        [Header("Audio Settings")]
+        [SerializeField] private float _sfxCooldown = 0.1f; // 100ms cooldown between SFX
+
         private static AudioManager _instance;
+        private float _lastSfxTime = 0f;
 
         public static AudioManager Instance
         {
@@ -80,7 +84,16 @@ namespace WatermelonGame.Audio
         {
             if (clip != null && _sfxSource != null)
             {
+                float currentTime = Time.time;
+                
+                // Check cooldown period to prevent overlapping SFX
+                if (currentTime - _lastSfxTime < _sfxCooldown)
+                {
+                    return;
+                }
+                
                 _sfxSource.PlayOneShot(clip, volume);
+                _lastSfxTime = currentTime;
             }
         }
 

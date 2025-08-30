@@ -103,8 +103,6 @@ namespace WatermelonGame.Fruit
 
         private void OnCollisionEnter2D(Collision2D collision)
         {
-            Debug.Log("OnCollisionEnter2D called");
-            
             // When the fruit collides with something, it's no longer falling
             if (_isFalling)
             {
@@ -117,13 +115,9 @@ namespace WatermelonGame.Fruit
             FruitObject otherFruit = collision.gameObject.GetComponent<FruitObject>();
             if (otherFruit != null && !otherFruit.IsMerging && !this.IsMerging)
             {
-                Debug.Log($"Collision with fruit: {otherFruit.FruitType}, My type: {this.FruitType}");
-                
                 // Check if both fruits are of the same type and have landed
                 if (this.FruitType == otherFruit.FruitType && this.HasLanded && otherFruit.HasLanded)
                 {
-                    Debug.Log("Fruits are of the same type and have landed, merging...");
-                    
                     // Prevent further collisions during merge
                     _isMerging = true;
                     otherFruit._isMerging = true;

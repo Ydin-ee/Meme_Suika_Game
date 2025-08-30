@@ -277,8 +277,6 @@ namespace WatermelonGame.Game
         /// <param name="e">The fruit merge event.</param>
         private void OnFruitMerge(FruitMergeEvent e)
         {
-            Debug.Log("OnFruitMerge called");
-            
             // Increase merge count
             _mergeCount++;
             
@@ -306,51 +304,17 @@ namespace WatermelonGame.Game
             }
             else
             {
-                // Reuse one of the merged fruits
-                FruitObject reusedFruit = e.Fruit1;
-                
-                // Move the reused fruit to the midpoint between the two merged fruits
+                // Create the new fruit at the midpoint between the two merged fruits
                 Vector3 mergePosition = (e.Fruit1.transform.position + e.Fruit2.transform.position) / 2f;
-                reusedFruit.transform.position = mergePosition;
-                
-                // Get the fruit data for the next fruit type
-                FruitData data = _fruitDatabase.GetFruitData(nextFruitType);
-                if (data != null)
-                {
-                    // Initialize the reused fruit with the new data
-                    reusedFruit.Initialize(data);
-                    
-                    // Make sure the new fruit is not kinematic
-                    Rigidbody2D rb = reusedFruit.GetComponent<Rigidbody2D>();
-                    if (rb != null)
-                    {
-                        rb.bodyType = RigidbodyType2D.Dynamic;
-                    }
-                    
-                    // Force update the collider after initialization
-                    PolygonCollider2D collider = reusedFruit.GetComponent<PolygonCollider2D>();
-                    if (collider != null)
-                    {
-                        collider.enabled = false;
-                        collider.enabled = true;
-                        Debug.Log("Forced collider update after initialization");
-                    }
-                    
-                    // Play fruit drop sound effect for the new fruit
-                    AudioManager.Instance?.PlayFruitDropSfx();
-                    Debug.Log($"Successfully initialized {nextFruitType} fruit");
-                }
-                else
-                {
-                    Debug.LogError($"Failed to get data for fruit type: {nextFruitType}");
-                }
+                SpawnNewFruitAtPosition(nextFruitType, mergePosition);
             }
 
             // Mark fruits for destruction
             e.Fruit1.MarkForDestruction();
             e.Fruit2.MarkForDestruction();
 
-            // Destroy the second fruit after a short delay for visual effect
+            // Destroy the fruits after a short delay for visual effect
+            Destroy(e.Fruit1.gameObject, 0.1f);
             Destroy(e.Fruit2.gameObject, 0.1f);
             
             // Reset combo if no more merges happen within a short time
@@ -358,6 +322,48 @@ namespace WatermelonGame.Game
             Invoke(nameof(ResetCombo), 1.0f);
         }
 
+        /// <summary>
+        /// Spawn a new fruit of a specific type at a specific position.
+        /// </summary>
+        /// <param name="fruitType">The type of fruit to spawn.</param>
+        /// <param name="position">The position to spawn the fruit at.</param>
+        private void SpawnNewFruitAtPosition(FruitType fruitType, Vector3 position)
+        {
+            if (_fruitDatabase != null)
+            {
+                // Get the fruit data
+                FruitData data = _fruitDatabase.GetFruitData(fruitType);
+                if (data != null)
+                {
+                    // Create a new empty GameObject with required components
+                    GameObject fruitGO = new GameObject($"Fruit_{fruitType}");
+                    fruitGO.transform.position = position;
+                    
+                    // Add required components
+                    Rigidbody2D rb = fruitGO.AddComponent<Rigidbody2D>();
+                    PolygonCollider2D pc = fruitGO.AddComponent<PolygonCollider2D>();
+                    SpriteRenderer sr = fruitGO.AddComponent<SpriteRenderer>();
+                    
+                    // Add FruitObject component
+                    FruitObject fruit = fruitGO.AddComponent<FruitObject>();
+                    
+                    if (fruit != null)
+                    {
+                        fruit.Initialize(data);
+                        // Make sure the new fruit is not kinematic
+                        rb.bodyType = RigidbodyType2D.Dynamic;
+                        
+                        // Force update the collider after initialization
+                        pc.enabled = false;
+                        pc.enabled = true;
+                        
+                        // Play fruit drop sound effect for the new fruit
+                        AudioManager.Instance?.PlayFruitDropSfx();
+                    }
+                }
+            }
+        }
+        
         /// <summary>
         /// Reset the combo count.
         /// </summary>

@@ -9,7 +9,6 @@ namespace WatermelonGame.Fruit
     {
         [Header("Spawn Settings")]
         [SerializeField] private Transform _spawnPoint;
-        [SerializeField] private GameObject _fruitPrefab;
 
         [Header("Dependencies")]
         [SerializeField] private FruitDatabase _fruitDatabase;
@@ -19,8 +18,6 @@ namespace WatermelonGame.Fruit
         [SerializeField] private int _maxFruitTypeIndex = 3; // Maximum fruit type index for random spawning (e.g., 3 = Lemon)
 
         private FruitType _nextFruitType;
-
-        public GameObject FruitPrefab => _fruitPrefab;
 
         private void Start()
         {
@@ -36,7 +33,7 @@ namespace WatermelonGame.Fruit
         {
             Debug.Log($"SpawnFruit called. _nextFruitType: {_nextFruitType} ({(int)_nextFruitType})");
             
-            if (_fruitPrefab == null || _spawnPoint == null)
+            if (_spawnPoint == null)
             {
                 Debug.LogError("FruitSpawner is missing required references.");
                 return null;
@@ -48,16 +45,19 @@ namespace WatermelonGame.Fruit
                 return null;
             }
 
-            Debug.Log($"Instantiating fruit prefab at position: {_spawnPoint.position}");
-            GameObject fruitGO = Instantiate(_fruitPrefab, _spawnPoint.position, Quaternion.identity);
+            Debug.Log($"Instantiating fruit object at position: {_spawnPoint.position}");
             
-            // Ensure the instantiated object has a FruitObject component
-            FruitObject fruit = fruitGO.GetComponent<FruitObject>();
-            if (fruit == null)
-            {
-                Debug.Log("FruitObject component not found, adding it manually...");
-                fruit = fruitGO.AddComponent<FruitObject>();
-            }
+            // Create a new empty GameObject with required components
+            GameObject fruitGO = new GameObject("Fruit");
+            fruitGO.transform.position = _spawnPoint.position;
+            
+            // Add required components
+            Rigidbody2D rb = fruitGO.AddComponent<Rigidbody2D>();
+            PolygonCollider2D pc = fruitGO.AddComponent<PolygonCollider2D>();
+            SpriteRenderer sr = fruitGO.AddComponent<SpriteRenderer>();
+            
+            // Add FruitObject component
+            FruitObject fruit = fruitGO.AddComponent<FruitObject>();
 
             if (fruit != null)
             {
@@ -69,13 +69,8 @@ namespace WatermelonGame.Fruit
                     fruit.Initialize(data);
                     
                     // Force update the collider after initialization
-                    PolygonCollider2D collider = fruit.GetComponent<PolygonCollider2D>();
-                    if (collider != null)
-                    {
-                        collider.enabled = false;
-                        collider.enabled = true;
-                        Debug.Log("Forced collider update after initialization");
-                    }
+                    pc.enabled = false;
+                    pc.enabled = true;
                     
                     Debug.Log($"Successfully initialized {_nextFruitType} fruit");
                 }
@@ -86,7 +81,7 @@ namespace WatermelonGame.Fruit
             }
             else
             {
-                Debug.LogError("Failed to get FruitObject component from instantiated prefab!");
+                Debug.LogError("Failed to add FruitObject component to instantiated object!");
             }
 
             // Set the next fruit type for the next spawn

@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f1f13e4a18d5d34c90ea0e3a26bef83, type: 3}
+  m_Name: 1Cherry Data
+  m_EditorClassIdentifier: 
+  fruitType: 0
+  fruitName: Cherry
+  radius: 0.2
+  mass: 0.2
+  scoreValue: 10
+  sprite: {fileID: -6636256126667821843, guid: b70ae3e91d72de046899b2e4d874dc33, type: 3}
+  nextFruitType: 1

@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 07486e5dd779f7947a27d07aac7a6757, type: 3}
+  m_Name: FruitDatabase
+  m_EditorClassIdentifier: 
+  fruitDataList:
+  - {fileID: 11400000, guid: 4d7a3f0d714352843b3f06f5d1f772c9, type: 2}
+  - {fileID: 11400000, guid: ba1115ad4b8b3dc408b3de3c63cd12af, type: 2}
+  - {fileID: 11400000, guid: fc13d0816961e8b45890c52175a8d2ca, type: 2}
+  - {fileID: 11400000, guid: a96d975ee8a2a9e4986ad711c8dd65e4, type: 2}
+  - {fileID: 11400000, guid: ab84a78cf5605174cb2655806c68ef5e, type: 2}
+  - {fileID: 11400000, guid: 34100f45fb3a6d04d9e1e8914c87bc1b, type: 2}
+  - {fileID: 11400000, guid: f0b43ad398eba924980c6bcd69b0990a, type: 2}
+  - {fileID: 11400000, guid: d24747ee5d0ded842bfad9647a2f6680, type: 2}
+  - {fileID: 11400000, guid: 098c213b0e64db84f847c8667b743028, type: 2}
+  - {fileID: 11400000, guid: b68bb8124abe5f640b64a9829a1c5e68, type: 2}

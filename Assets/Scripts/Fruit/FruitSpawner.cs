@@ -34,6 +34,8 @@ namespace WatermelonGame.Fruit
         /// <returns>The spawned fruit object.</returns>
         public FruitObject SpawnFruit()
         {
+            Debug.Log($"SpawnFruit called. _nextFruitType: {_nextFruitType} ({(int)_nextFruitType})");
+            
             if (_fruitPrefab == null || _spawnPoint == null)
             {
                 Debug.LogError("FruitSpawner is missing required references.");
@@ -46,20 +48,45 @@ namespace WatermelonGame.Fruit
                 return null;
             }
 
+            Debug.Log($"Instantiating fruit prefab at position: {_spawnPoint.position}");
             GameObject fruitGO = Instantiate(_fruitPrefab, _spawnPoint.position, Quaternion.identity);
+            
+            // Ensure the instantiated object has a FruitObject component
             FruitObject fruit = fruitGO.GetComponent<FruitObject>();
+            if (fruit == null)
+            {
+                Debug.Log("FruitObject component not found, adding it manually...");
+                fruit = fruitGO.AddComponent<FruitObject>();
+            }
 
             if (fruit != null)
             {
+                Debug.Log($"Successfully created fruit object. Getting data for {_nextFruitType}...");
                 FruitData data = _fruitDatabase.GetFruitData(_nextFruitType);
                 if (data != null)
                 {
+                    Debug.Log($"Successfully got fruit data. Initializing...");
                     fruit.Initialize(data);
+                    
+                    // Force update the collider after initialization
+                    PolygonCollider2D collider = fruit.GetComponent<PolygonCollider2D>();
+                    if (collider != null)
+                    {
+                        collider.enabled = false;
+                        collider.enabled = true;
+                        Debug.Log("Forced collider update after initialization");
+                    }
+                    
+                    Debug.Log($"Successfully initialized {_nextFruitType} fruit");
                 }
                 else
                 {
                     Debug.LogError($"Failed to get data for fruit type: {_nextFruitType}");
                 }
+            }
+            else
+            {
+                Debug.LogError("Failed to get FruitObject component from instantiated prefab!");
             }
 
             // Set the next fruit type for the next spawn
@@ -95,7 +122,7 @@ namespace WatermelonGame.Fruit
         {
             _nextFruitType = type;
         }
-
+        
         /// <summary>
         /// Set the fruit database dependency.
         /// </summary>

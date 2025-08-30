@@ -9,14 +9,14 @@ namespace WatermelonGame.Fruit
     /// MonoBehaviour for fruit objects in the game.
     /// Handles physics, visuals, and interaction with other fruits.
     /// </summary>
-    [RequireComponent(typeof(Rigidbody2D), typeof(CircleCollider2D), typeof(SpriteRenderer))]
+    [RequireComponent(typeof(Rigidbody2D), typeof(PolygonCollider2D), typeof(SpriteRenderer))]
     public class FruitObject : MonoBehaviour
     {
         [Header("Fruit Data")]
         [SerializeField] private FruitData _fruitData;
 
         private Rigidbody2D _rigidbody;
-        private CircleCollider2D _collider;
+        private PolygonCollider2D _collider;
         private SpriteRenderer _spriteRenderer;
         private FruitDragHandler _dragHandler;
 
@@ -33,7 +33,7 @@ namespace WatermelonGame.Fruit
         private void Awake()
         {
             _rigidbody = GetComponent<Rigidbody2D>();
-            _collider = GetComponent<CircleCollider2D>();
+            _collider = GetComponent<PolygonCollider2D>();
             _spriteRenderer = GetComponent<SpriteRenderer>();
             _dragHandler = GetComponent<FruitDragHandler>();
         }
@@ -49,9 +49,11 @@ namespace WatermelonGame.Fruit
         /// <param name="fruitData">The data for this fruit.</param>
         public void Initialize(FruitData fruitData)
         {
+            Debug.Log($"Initializing fruit with data: {fruitData?.fruitName} (Type: {fruitData?.fruitType})");
             _fruitData = fruitData;
             UpdateVisuals();
             UpdatePhysics();
+            Debug.Log($"Successfully initialized fruit: {fruitData?.fruitName}");
         }
 
         /// <summary>
@@ -64,9 +66,27 @@ namespace WatermelonGame.Fruit
                 _spriteRenderer.sprite = _fruitData.sprite;
             }
 
-            if (_fruitData != null && _collider != null)
+            // Update the polygon collider to match the new sprite
+            UpdateCollider();
+
+            // Note: PolygonCollider2D typically uses the sprite's mesh for its shape,
+            // so we don't directly set a 'radius' like CircleCollider2D.
+            // If you need to adjust the size, you might need to scale the GameObject
+            // or modify the sprite's pivot/rect.
+            // The collider will automatically update its shape based on the assigned sprite.
+        }
+
+        /// <summary>
+        /// Update the polygon collider to match the current sprite.
+        /// </summary>
+        private void UpdateCollider()
+        {
+            if (_collider != null && _spriteRenderer != null && _spriteRenderer.sprite != null)
             {
-                _collider.radius = _fruitData.radius;
+                // Force the polygon collider to update its path based on the current sprite
+                _collider.enabled = false;
+                _collider.enabled = true;
+                Debug.Log("Updated polygon collider path based on sprite");
             }
         }
 
@@ -83,6 +103,8 @@ namespace WatermelonGame.Fruit
 
         private void OnCollisionEnter2D(Collision2D collision)
         {
+            Debug.Log("OnCollisionEnter2D called");
+            
             // When the fruit collides with something, it's no longer falling
             if (_isFalling)
             {
@@ -95,9 +117,13 @@ namespace WatermelonGame.Fruit
             FruitObject otherFruit = collision.gameObject.GetComponent<FruitObject>();
             if (otherFruit != null && !otherFruit.IsMerging && !this.IsMerging)
             {
+                Debug.Log($"Collision with fruit: {otherFruit.FruitType}, My type: {this.FruitType}");
+                
                 // Check if both fruits are of the same type and have landed
                 if (this.FruitType == otherFruit.FruitType && this.HasLanded && otherFruit.HasLanded)
                 {
+                    Debug.Log("Fruits are of the same type and have landed, merging...");
+                    
                     // Prevent further collisions during merge
                     _isMerging = true;
                     otherFruit._isMerging = true;

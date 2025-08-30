@@ -45,6 +45,18 @@ namespace WatermelonGame.Game
         {
             // Initialize game
             ChangeState(GameState.NotStarted);
+            
+            // Ensure FruitDatabase is initialized
+            if (_fruitDatabase != null)
+            {
+                // Force initialization by accessing a method that uses the dictionary
+                var dummyData = _fruitDatabase.GetFruitData(FruitType.Cherry);
+                Debug.Log("FruitDatabase initialized in GameManager.Start()");
+            }
+            else
+            {
+                Debug.LogError("FruitDatabase is not assigned in GameManager!");
+            }
         }
 
         private void OnEnable()
@@ -265,6 +277,8 @@ namespace WatermelonGame.Game
         /// <param name="e">The fruit merge event.</param>
         private void OnFruitMerge(FruitMergeEvent e)
         {
+            Debug.Log("OnFruitMerge called");
+            
             // Increase merge count
             _mergeCount++;
             
@@ -292,56 +306,56 @@ namespace WatermelonGame.Game
             }
             else
             {
-                // Create the new fruit at the midpoint between the two merged fruits
+                // Reuse one of the merged fruits
+                FruitObject reusedFruit = e.Fruit1;
+                
+                // Move the reused fruit to the midpoint between the two merged fruits
                 Vector3 mergePosition = (e.Fruit1.transform.position + e.Fruit2.transform.position) / 2f;
-                SpawnNewFruitAtPosition(nextFruitType, mergePosition);
+                reusedFruit.transform.position = mergePosition;
+                
+                // Get the fruit data for the next fruit type
+                FruitData data = _fruitDatabase.GetFruitData(nextFruitType);
+                if (data != null)
+                {
+                    // Initialize the reused fruit with the new data
+                    reusedFruit.Initialize(data);
+                    
+                    // Make sure the new fruit is not kinematic
+                    Rigidbody2D rb = reusedFruit.GetComponent<Rigidbody2D>();
+                    if (rb != null)
+                    {
+                        rb.bodyType = RigidbodyType2D.Dynamic;
+                    }
+                    
+                    // Force update the collider after initialization
+                    PolygonCollider2D collider = reusedFruit.GetComponent<PolygonCollider2D>();
+                    if (collider != null)
+                    {
+                        collider.enabled = false;
+                        collider.enabled = true;
+                        Debug.Log("Forced collider update after initialization");
+                    }
+                    
+                    // Play fruit drop sound effect for the new fruit
+                    AudioManager.Instance?.PlayFruitDropSfx();
+                    Debug.Log($"Successfully initialized {nextFruitType} fruit");
+                }
+                else
+                {
+                    Debug.LogError($"Failed to get data for fruit type: {nextFruitType}");
+                }
             }
 
             // Mark fruits for destruction
             e.Fruit1.MarkForDestruction();
             e.Fruit2.MarkForDestruction();
 
-            // Destroy the fruits after a short delay for visual effect
-            Destroy(e.Fruit1.gameObject, 0.1f);
+            // Destroy the second fruit after a short delay for visual effect
             Destroy(e.Fruit2.gameObject, 0.1f);
             
             // Reset combo if no more merges happen within a short time
             CancelInvoke(nameof(ResetCombo));
             Invoke(nameof(ResetCombo), 1.0f);
-        }
-
-        /// <summary>
-        /// Spawn a new fruit of a specific type at a specific position.
-        /// </summary>
-        /// <param name="fruitType">The type of fruit to spawn.</param>
-        /// <param name="position">The position to spawn the fruit at.</param>
-        private void SpawnNewFruitAtPosition(FruitType fruitType, Vector3 position)
-        {
-            if (_fruitSpawner != null && _fruitDatabase != null)
-            {
-                // Get the fruit data
-                FruitData data = _fruitDatabase.GetFruitData(fruitType);
-                if (data != null)
-                {
-                    // Create the new fruit
-                    GameObject fruitGO = Instantiate(_fruitSpawner.FruitPrefab, position, Quaternion.identity);
-                    FruitObject fruit = fruitGO.GetComponent<FruitObject>();
-                    
-                    if (fruit != null)
-                    {
-                        fruit.Initialize(data);
-                        // Make sure the new fruit is not kinematic
-                        Rigidbody2D rb = fruit.GetComponent<Rigidbody2D>();
-                        if (rb != null)
-                        {
-                            rb.bodyType = RigidbodyType2D.Dynamic;
-                        }
-                        
-                        // Play fruit drop sound effect for the new fruit
-                        AudioManager.Instance?.PlayFruitDropSfx();
-                    }
-                }
-            }
         }
 
         /// <summary>

@@ -25,7 +25,7 @@ namespace WatermelonGame.Audio
             {
                 if (_instance == null)
                 {
-                    _instance = FindObjectOfType<AudioManager>();
+                    _instance = Object.FindFirstObjectByType<AudioManager>();
                     if (_instance == null)
                     {
                         GameObject singleton = new GameObject("AudioManager");

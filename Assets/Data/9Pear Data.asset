@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f1f13e4a18d5d34c90ea0e3a26bef83, type: 3}
+  m_Name: 9Pear Data
+  m_EditorClassIdentifier: 
+  fruitType: 8
+  fruitName: Pear
+  radius: 0.6
+  mass: 0.8
+  scoreValue: 80
+  sprite: {fileID: -2556260504819495955, guid: c9bc9e979aee1914086fb0613d17b60a, type: 3}
+  nextFruitType: 9

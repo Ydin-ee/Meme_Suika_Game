@@ -293,10 +293,11 @@ namespace WatermelonGame.Game
             PlayFruitMergeSfx(e.Fruit1.FruitType);
 
             // Get the next fruit type
-            FruitType nextFruitType = _fruitDatabase.GetNextFruitType(e.Fruit1.FruitType);
-
-            // Get the next fruit type
-            FruitType nextFruitType = _fruitDatabase.GetNextFruitType(e.Fruit1.FruitType);
+            FruitType nextFruitType = e.Fruit1.FruitType; // Default to same type
+            if (_fruitDatabase != null)
+            {
+                nextFruitType = _fruitDatabase.GetNextFruitType(e.Fruit1.FruitType);
+            }
             
             // If this is the last evolution stage, don't create a new fruit
             if (nextFruitType == e.Fruit1.FruitType)
@@ -377,6 +378,14 @@ namespace WatermelonGame.Game
         /// <param name="fruitType">The type of fruit that was merged.</param>
         private void PlayFruitMergeSfx(FruitType fruitType)
         {
+            // Check if fruit database is available
+            if (_fruitDatabase == null)
+            {
+                // Fallback to the default merge sound
+                AudioManager.Instance?.PlayFruitMergeSfx();
+                return;
+            }
+            
             // Get the fruit data for the merged fruit type
             FruitData data = _fruitDatabase.GetFruitData(fruitType);
             if (data != null && data.mergeSfx != null)

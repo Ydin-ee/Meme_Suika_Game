@@ -83,10 +83,32 @@ namespace WatermelonGame.Fruit
         {
             if (_collider != null && _spriteRenderer != null && _spriteRenderer.sprite != null)
             {
-                // Force the polygon collider to update its path based on the current sprite
-                _collider.enabled = false;
-                _collider.enabled = true;
-                Debug.Log("Updated polygon collider path based on sprite");
+                Sprite sprite = _spriteRenderer.sprite;
+                
+                // Try to use the physics shape data from the sprite
+                if (sprite.GetPhysicsShapeCount() > 0)
+                {
+                    List<Vector2> path = new List<Vector2>();
+                    sprite.GetPhysicsShape(0, path);
+                    _collider.SetPath(0, path.ToArray());
+                    Debug.Log("Updated polygon collider path based on sprite physics shape");
+                }
+                else
+                {
+                    // Fallback: Generate a simple circular collider based on sprite bounds
+                    Bounds bounds = sprite.bounds;
+                    float radius = Mathf.Min(bounds.extents.x, bounds.extents.y) * 0.8f;
+                    
+                    List<Vector2> points = new List<Vector2>();
+                    for (int i = 0; i < 8; i++)
+                    {
+                        float angle = (2 * Mathf.PI * i) / 8;
+                        points.Add(new Vector2(Mathf.Cos(angle) * radius, Mathf.Sin(angle) * radius));
+                    }
+                    
+                    _collider.SetPath(0, points.ToArray());
+                    Debug.Log("Updated polygon collider path with circular approximation");
+                }
             }
         }
 

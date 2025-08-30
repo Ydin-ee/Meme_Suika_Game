@@ -2,6 +2,7 @@ using UnityEngine;
 using Core.EventBus;
 using WatermelonGame.Game.Events;
 using WatermelonGame.Audio;
+using System.Collections.Generic;
 
 namespace WatermelonGame.Fruit
 {

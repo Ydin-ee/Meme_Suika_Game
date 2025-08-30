@@ -12,9 +12,13 @@ namespace WatermelonGame.UI
     {
         [Header("UI Elements")]
         [SerializeField] private Text _scoreText;
+        [SerializeField] private Text _highScoreText;
         [SerializeField] private GameObject _gameOverScreen;
         [SerializeField] private GameObject _pauseScreen;
         [SerializeField] private GameObject _startScreen;
+
+        private int _currentScore = 0;
+        private int _highScore = 0;
 
         private void OnEnable()
         {
@@ -32,12 +36,21 @@ namespace WatermelonGame.UI
         {
             // Initialize UI
             UpdateScoreDisplay(0);
+            LoadHighScore();
             ShowScreen(ScreenType.Start);
         }
 
         private void OnScoreChanged(ScoreChangedEvent e)
         {
-            UpdateScoreDisplay(e.NewScore);
+            _currentScore = e.NewScore;
+            UpdateScoreDisplay(_currentScore);
+            
+            // Check if new high score
+            if (_currentScore > _highScore)
+            {
+                _highScore = _currentScore;
+                SaveHighScore();
+            }
         }
 
         private void OnGameStateChanged(GameStateChangedEvent e)
@@ -54,6 +67,7 @@ namespace WatermelonGame.UI
                     ShowScreen(ScreenType.Pause);
                     break;
                 case Game.GameManager.GameState.GameOver:
+                    UpdateHighScoreDisplay();
                     ShowScreen(ScreenType.GameOver);
                     break;
             }
@@ -64,6 +78,14 @@ namespace WatermelonGame.UI
             if (_scoreText != null)
             {
                 _scoreText.text = "Score: " + score;
+            }
+        }
+
+        private void UpdateHighScoreDisplay()
+        {
+            if (_highScoreText != null)
+            {
+                _highScoreText.text = "High Score: " + _highScore;
             }
         }
 
@@ -87,6 +109,18 @@ namespace WatermelonGame.UI
                     if (_pauseScreen != null) _pauseScreen.SetActive(true);
                     break;
             }
+        }
+
+        private void LoadHighScore()
+        {
+            _highScore = PlayerPrefs.GetInt("HighScore", 0);
+            UpdateHighScoreDisplay();
+        }
+
+        private void SaveHighScore()
+        {
+            PlayerPrefs.SetInt("HighScore", _highScore);
+            PlayerPrefs.Save();
         }
 
         public void OnStartButtonPressed()

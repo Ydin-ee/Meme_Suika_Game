@@ -14,6 +14,7 @@ namespace WatermelonGame.Fruit
         public float radius;
         public float mass;
         public int scoreValue;
+        public Vector3 scale = Vector3.one; // Default scale is (1,1,1)
 
         [Header("Visuals")]
         public Sprite sprite;

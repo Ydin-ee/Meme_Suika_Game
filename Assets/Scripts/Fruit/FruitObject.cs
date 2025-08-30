@@ -54,6 +54,13 @@ namespace WatermelonGame.Fruit
             _fruitData = fruitData;
             UpdateVisuals();
             UpdatePhysics();
+            
+            // Apply scale from fruit data
+            if (_fruitData != null)
+            {
+                transform.localScale = _fruitData.scale;
+            }
+            
             Debug.Log($"Successfully initialized fruit: {fruitData?.fruitName}");
         }
 
@@ -96,9 +103,17 @@ namespace WatermelonGame.Fruit
                 }
                 else
                 {
-                    // Fallback: Generate a simple circular collider based on sprite bounds
-                    Bounds bounds = sprite.bounds;
-                    float radius = Mathf.Min(bounds.extents.x, bounds.extents.y) * 0.8f;
+                    // Use FruitData radius if available, otherwise fallback to sprite bounds
+                    float radius;
+                    if (_fruitData != null && _fruitData.radius > 0)
+                    {
+                        radius = _fruitData.radius;
+                    }
+                    else
+                    {
+                        Bounds bounds = sprite.bounds;
+                        radius = Mathf.Min(bounds.extents.x, bounds.extents.y) * 0.8f;
+                    }
                     
                     List<Vector2> points = new List<Vector2>();
                     for (int i = 0; i < 8; i++)
@@ -108,7 +123,7 @@ namespace WatermelonGame.Fruit
                     }
                     
                     _collider.SetPath(0, points.ToArray());
-                    Debug.Log("Updated polygon collider path with circular approximation");
+                    Debug.Log($"Updated polygon collider path with radius: {radius}");
                 }
             }
         }

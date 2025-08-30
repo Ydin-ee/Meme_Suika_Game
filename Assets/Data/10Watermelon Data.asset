@@ -15,7 +15,8 @@ MonoBehaviour:
   fruitType: 9
   fruitName: Watermelon
   radius: 0.7
-  mass: 1.0
+  mass: 1
   scoreValue: 100
+  scale: {x: 4, y: 4, z: 4}
   sprite: {fileID: -2556260504819495955, guid: c9bc9e979aee1914086fb0613d17b60a, type: 3}
   nextFruitType: 0

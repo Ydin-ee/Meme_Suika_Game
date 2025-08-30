@@ -17,5 +17,6 @@ MonoBehaviour:
   radius: 0.3
   mass: 0.35
   scoreValue: 20
+  scale: {x: 0.7, y: 0.7, z: 0.7}
   sprite: {fileID: 3871469131732066884, guid: 593f6038b069fce4886b855643b1f659, type: 3}
   nextFruitType: 3

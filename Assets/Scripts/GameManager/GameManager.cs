@@ -353,6 +353,10 @@ namespace WatermelonGame.Game
                         // Make sure the new fruit is not kinematic
                         rb.bodyType = RigidbodyType2D.Dynamic;
                         
+                        // Set additional physics properties to prevent sticking
+                        rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+                        rb.interpolation = RigidbodyInterpolation2D.Interpolate;
+                        
                         // Force update the collider after initialization
                         pc.enabled = false;
                         pc.enabled = true;

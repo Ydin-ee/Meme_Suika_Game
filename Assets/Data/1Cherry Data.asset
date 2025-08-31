@@ -19,5 +19,5 @@ MonoBehaviour:
   scoreValue: 10
   scale: {x: 0.3, y: 0.3, z: 0.3}
   sprite: {fileID: -6636256126667821843, guid: b70ae3e91d72de046899b2e4d874dc33, type: 3}
-  mergeSfx: {fileID: 0}
+  mergeSfx: {fileID: 8300000, guid: e0df37528eafac44bb4549c526c104b6, type: 3}
   nextFruitType: 1

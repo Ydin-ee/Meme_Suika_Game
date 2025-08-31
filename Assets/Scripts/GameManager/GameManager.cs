@@ -308,8 +308,9 @@ namespace WatermelonGame.Game
             }
             else
             {
-                // Create the new fruit at the midpoint between the two merged fruits
+                // Create the new fruit at the midpoint between the two merged fruits, slightly above
                 Vector3 mergePosition = (e.Fruit1.transform.position + e.Fruit2.transform.position) / 2f;
+                mergePosition.y += 0.1f; // Lift the new fruit slightly
                 SpawnNewFruitAtPosition(nextFruitType, mergePosition);
             }
 
@@ -360,6 +361,8 @@ namespace WatermelonGame.Game
                         // Set additional physics properties to prevent sticking
                         rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
                         rb.interpolation = RigidbodyInterpolation2D.Interpolate;
+                        rb.linearDamping = 0.1f;
+                        rb.angularDamping = 0.05f;
                         
                         // Force update the collider after initialization
                         pc.enabled = false;
@@ -367,6 +370,9 @@ namespace WatermelonGame.Game
                         
                         // Play fruit drop sound effect for the new fruit
                         AudioManager.Instance?.PlayFruitDropSfx();
+                        
+                        // Apply a small force to separate nearby fruits
+                        SeparateNearbyFruits(fruit.gameObject, position);
                     }
                 }
             }
@@ -401,6 +407,43 @@ namespace WatermelonGame.Game
         }
         
         /// <summary>
+        /// Apply a small force to nearby fruits to separate them.
+        /// </summary>
+        /// <param name="newFruit">The newly created fruit.</param>
+        /// <param name="position">The position of the new fruit.</param>
+        private void SeparateNearbyFruits(GameObject newFruit, Vector3 position)
+        {
+            // Define a small radius to check for nearby fruits
+            float radius = 1.0f;
+            
+            // Find all colliders within the radius
+            Collider2D[] nearbyColliders = Physics2D.OverlapCircleAll(position, radius);
+            
+            // Apply a small force to each nearby fruit
+            foreach (Collider2D collider in nearbyColliders)
+            {
+                // Skip the newly created fruit itself
+                if (collider.gameObject == newFruit)
+                    continue;
+                
+                // Check if the collider is a fruit
+                FruitObject nearbyFruit = collider.GetComponent<FruitObject>();
+                if (nearbyFruit != null)
+                {
+                    // Calculate the direction from the new fruit to the nearby fruit
+                    Vector2 direction = (collider.transform.position - newFruit.transform.position).normalized;
+                    
+                    // Apply a small force in that direction
+                    Rigidbody2D nearbyRb = nearbyFruit.GetComponent<Rigidbody2D>();
+                    if (nearbyRb != null)
+                    {
+                        nearbyRb.AddForce(direction * 2.0f, ForceMode2D.Impulse);
+                    }
+                }
+            }
+        }
+        
+        /// <summary>
         /// Reset the combo count.
         /// </summary>
         private void ResetCombo()
@@ -420,6 +463,14 @@ namespace WatermelonGame.Game
                 PlayerPrefs.Save();
                 Debug.Log("New high score saved: " + _score);
             }
+        }
+
+        /// <summary>
+        /// Trigger game over from the game over line.
+        /// </summary>
+        public void TriggerGameOverFromLine()
+        {
+            EndGame();
         }
     }
 }

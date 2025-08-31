@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem; // For new Unity Input System
+using WatermelonGame.Audio; // For AudioManager
 
 namespace WatermelonGame.Fruit
 {
@@ -20,7 +21,7 @@ namespace WatermelonGame.Fruit
         [Header("Gameplay Settings")]
         [SerializeField] private bool _useRandomFruit = true; // If true, spawn random fruits. If false, always spawn cherries.
         [SerializeField] private int _maxFruitTypeIndex = 3; // Maximum fruit type index for random spawning (e.g., 3 = Lemon)
-        [SerializeField] private float _clickDelay = 0.5f; // Delay between clicks to prevent rapid spawning
+        [SerializeField] private float _clickDelay = 0.1f; // Delay between clicks to prevent rapid spawning
 
         private FruitType _nextFruitType;
         private Camera _mainCamera;
@@ -56,11 +57,17 @@ namespace WatermelonGame.Fruit
             // Check for left mouse button click
             if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
             {
+                Debug.Log("Mouse left button was pressed");
                 // Check if enough time has passed since the last click
                 if (Time.time - _lastClickTime >= _clickDelay)
                 {
+                    Debug.Log("Spawning random fruit");
                     SpawnRandomFruit();
                     _lastClickTime = Time.time;
+                }
+                else
+                {
+                    Debug.Log($"Click delay not passed. Time since last click: {Time.time - _lastClickTime}");
                 }
             }
         }
@@ -97,6 +104,7 @@ namespace WatermelonGame.Fruit
         /// </summary>
         private void SpawnRandomFruit()
         {
+            Debug.Log("SpawnRandomFruit called");
             if (_spawnPoint == null || _fruitDatabase == null)
             {
                 Debug.LogError("FruitSpawner is missing required references.");
@@ -133,21 +141,26 @@ namespace WatermelonGame.Fruit
                     // Set additional physics properties to prevent sticking
                     rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
                     rb.interpolation = RigidbodyInterpolation2D.Interpolate;
+                    rb.linearDamping = 0.1f;
+                    rb.angularDamping = 0.05f;
 
                     // Force update the collider after initialization
                     pc.enabled = false;
                     pc.enabled = true;
 
                     Debug.Log($"Successfully spawned {fruitType} fruit");
+                    
+                    // Play fruit drop sound effect
+                    if (AudioManager.Instance != null)
+                    {
+                        Debug.Log("Playing fruit drop SFX");
+                        AudioManager.Instance.PlayFruitDropSfx();
+                    }
+                    else
+                    {
+                        Debug.LogError("AudioManager instance is null");
+                    }
                 }
-                else
-                {
-                    Debug.LogError($"Failed to get data for fruit type: {fruitType}");
-                }
-            }
-            else
-            {
-                Debug.LogError("Failed to add FruitObject component to instantiated object!");
             }
             
             // Determine the next fruit type and update preview
@@ -230,6 +243,8 @@ namespace WatermelonGame.Fruit
                     // Set additional physics properties to prevent sticking
                     rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
                     rb.interpolation = RigidbodyInterpolation2D.Interpolate;
+                    rb.linearDamping = 0.1f;
+                    rb.angularDamping = 0.05f;
 
                     // Force update the collider after initialization
                     pc.enabled = false;

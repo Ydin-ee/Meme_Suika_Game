@@ -136,6 +136,9 @@ namespace WatermelonGame.Fruit
             if (_fruitData != null && _rigidbody != null)
             {
                 _rigidbody.mass = _fruitData.mass;
+                // Add drag to make the movement more natural
+                _rigidbody.linearDamping = 0.1f;
+                _rigidbody.angularDamping = 0.05f;
             }
         }
 
